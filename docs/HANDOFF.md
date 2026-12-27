@@ -47,3 +47,11 @@
 
 - 使用 `node tools/prepare-preview.mjs` 預先編號（`v001`）並重建 `offline.html`；首發空 `history/index.json`。
 - 統計與目錄連結依循 `R110`（`#moreApps` 僅置於「？」底部）與 GoatCounter `/at-pendlerpauschale/` 隔離規則。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T17:38:28.038Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/at-pendlerpauschale（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/at-pendlerpauschale/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs at-pendlerpauschale --sync --queue` 投遞至 `webApps` 待合批收錄。
