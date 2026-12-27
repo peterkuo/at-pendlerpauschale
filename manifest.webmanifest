@@ -1,6 +1,6 @@
 {
-  "name": "at-pendlerpauschale",
-  "short_name": "at-pendlerpauschale",
+  "name": "AT Pendlerpauschale Calc",
+  "short_name": "Pendlerpauschale",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

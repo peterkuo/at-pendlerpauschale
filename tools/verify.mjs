@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,19 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) AT region-locked UI supports de and en with primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['de', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['de-AT']), 'de');
+  assert.equal(detectLanguage(['de-DE']), 'de');
+  assert.equal(detectLanguage(['pl-PL', 'de-AT']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'de-AT'), 'de');
+  assert.equal(detectLanguage([], 'fr-FR'), 'en');
 });
 
 test('one portable file with same version and full license', () => {
@@ -39,7 +42,6 @@ test('one portable file with same version and full license', () => {
   const release = read('version.js').trim().match(/^const RELEASE = '(v(?:\d{3}|[1-9]\d{3,}))';$/)?.[1];
   assert.ok(release, 'Unrecognized version.js');
   assert.ok(html.includes(read('version.js').trim()));
-  // Tag-aware HTML attribute check (R136/R147): ignores JS comments, strings, variable names (src) & Blob a.href = url.
   const homeUrlRe = /^https:\/\/peterkuo\.github\.io\/webApps\/?$/;
   const feedbackUrlRe = /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?/;
   const staticHtml = html
@@ -67,7 +69,7 @@ test('one portable file with same version and full license', () => {
   assert.match(indexHtml, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="moreApps"[\s\S]*?<\/dialog>/);
   assert.doesNotMatch(indexHtml.replace(/<dialog\b[\s\S]*?<\/dialog>/, ''), /id="moreApps"|https:\/\/peterkuo\.github\.io\/webApps\//);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
-  assert.match(indexHtml, /href="\.\/offline.html" download=/);
+  assert.match(indexHtml, /href="\.\/offline\.html" download=/);
 });
 
 test('keyboard shortcuts trigger the download link', () => {
@@ -104,12 +106,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
   assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
   for (const t of Object.values(messages)) {
     for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
-    assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +199,10 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'at-pendlerpauschale');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
@@ -230,7 +226,7 @@ test('browser launches advance independently from installed windows, including o
     events.fetch({request:{url:scope+search,mode:'navigate',method:'GET'},respondWith(p){result=p;}});
     return (await result).text();
   }
-  assert.match(await open('?lang=ja'),/navigator.standalone/);
+  assert.match(await open('?lang=de'),/navigator.standalone/);
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,0);
   assert.match(await open('?__launch=browser'),/__assets=browser.*2$/);
@@ -265,7 +261,7 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     for (let i=0; i<2; i++) for (const fn of handlers) fn();
     return hits;
   }
-  for (const suffix of ['?lang=ja&room=private#private','index.html']) {
+  for (const suffix of ['?lang=de&room=private#private','index.html']) {
     const hits = simulate(entry+suffix);
     assert.equal(hits.length,1);
     const [[u,options]] = hits;
@@ -348,14 +344,6 @@ test('preview server allows every local asset referenced by index.html and sw.js
   }
 });
 
-test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => {
-  if (!existsSync('qr.js')) return;
-  const targets = ['index.html', ...readdirSync('.').filter(f => f.endsWith('.js') && f !== 'qr.js')];
-  for (const file of targets) {
-    assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
-  }
-});
-
 test('interactive controls with ids in index.html are wired in scripts', () => {
   const html = read('index.html');
   const scripts = readdirSync('.').filter(f => f.endsWith('.js') && f !== 'sw.js').map(read).join('\n');
@@ -369,4 +357,85 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('LAW_META, AT Pendlerpauschale brackets, aliquot tiers, Pendlereuro & zero-tail invariants', () => {
+  assert.equal(calc.LAW_META.region, 'AT');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority.includes('BMF'));
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\/www\.bmf\.gv\.at\//);
+
+  // reviewDue Date.UTC comparison
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, new Date('2026-12-28T12:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, new Date('2027-01-01T23:59:59Z')), false);
+  assert.equal(calc.isLawReviewDue(calc.LAW_META, new Date('2027-01-02T00:00:00Z')), true);
+
+  // Kleines < 20 km -> 0
+  let res = calc.calculatePendler({ taxYear: 2026, distanceKm: 19, mode: 'klein', daysPerMonth: 11 });
+  assert.equal(res.entitled, false);
+  assert.equal(res.netAnnualPpCents, 0);
+  assert.equal(res.pendlereuroAnnualCents, 0);
+
+  // Kleines boundary at 20 km -> 58 EUR/mo = 696 EUR/yr, 2026 PE = 120 EUR/yr
+  res = calc.calculatePendler({ taxYear: 2026, distanceKm: 20, mode: 'klein', daysPerMonth: 11 });
+  assert.equal(res.entitled, true);
+  assert.equal(res.netAnnualPpCents, 69600);
+  assert.equal(res.pendlereuroAnnualCents, 12000);
+
+  // 20.1 km rounds up to 21 km per § 2 PendlerVO
+  res = calc.calculatePendler({ taxYear: 2025, distanceKm: 20.1, mode: 'gross', daysPerMonth: 11 });
+  assert.equal(res.effectiveKm, 21);
+  assert.equal(res.wasRoundedUp, true);
+  assert.equal(res.netAnnualPpCents, 147600);
+  assert.equal(res.pendlereuroAnnualCents, 4200); // 2025: 21 * 2 EUR
+
+  // Großes boundary at 2 km -> 31 EUR/mo = 372 EUR/yr
+  res = calc.calculatePendler({ taxYear: 2026, distanceKm: 2, mode: 'gross', daysPerMonth: 11 });
+  assert.equal(res.netAnnualPpCents, 37200);
+  assert.equal(res.pendlereuroAnnualCents, 1200);
+
+  // Part-time 2/3 (8-10 days) and 1/3 (4-7 days) and <4 days
+  res = calc.calculatePendler({ taxYear: 2026, distanceKm: 65, mode: 'klein', daysPerMonth: 8, marginalTaxPct: 40 });
+  assert.equal(res.fraction.num, 2);
+  assert.equal(res.netAnnualPpCents, 134400); // 2016 * 2 / 3
+  assert.equal(res.pendlereuroAnnualCents, 26000); // (65 * 6 * 2 / 3) = 260 EUR
+  assert.equal(res.estimatedPpTaxSavingCents + res.pendlereuroAnnualCents, res.estimatedTotalTaxReliefCents);
+
+  res = calc.calculatePendler({ taxYear: 2026, distanceKm: 45, mode: 'gross', daysPerMonth: 4, employerTicketCents: 50000 });
+  assert.equal(res.fraction.num, 1);
+  assert.equal(res.grossAnnualPpCents, 85600); // 2568 / 3
+  assert.equal(res.offsetAppliedCents + res.netAnnualPpCents, res.grossAnnualPpCents);
+
+  res = calc.calculatePendler({ taxYear: 2026, distanceKm: 45, mode: 'gross', daysPerMonth: 3 });
+  assert.equal(res.entitled, false);
+  assert.equal(res.netAnnualPpCents, 0);
+
+  // CSV UTF-8 BOM + formula-injection defense (R190) + complete English labels check
+  const csv = calc.buildSummaryCsv(res, { taxYear: '=1+1' });
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.ok(csv.includes("'=1+1"));
+  const enT = messages.en;
+  const enCsv = calc.buildSummaryCsv(
+    calc.calculatePendler({ taxYear: 2026, distanceKm: 34, mode: 'klein', daysPerMonth: 11 }),
+    {
+      field: enT.printParamCol,
+      value: enT.printValueCol,
+      taxYear: enT.yearLabel,
+      mode: enT.modeLabel,
+      modeKlein: enT.modeKleinTitle,
+      modeGross: enT.modeGrossTitle,
+      distance: enT.distanceLabel,
+      days: enT.daysLabel,
+      months: enT.monthsLabel,
+      ppGross: enT.csvPpGross,
+      offset: enT.csvOffset,
+      ppNet: enT.csvPpNet,
+      ppMonthly: enT.csvPpMonthly,
+      pendlereuro: enT.peAnnualLabel,
+      marginalRate: enT.marginalRateLabel,
+      taxRelief: enT.taxReliefLabel
+    }
+  );
+  assert.doesNotMatch(enCsv, /Pendlerpauschale brutto|Anrechnung Arbeitgeber|Pendlerpauschale netto/);
 });

@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區與分類**：**(A) 類硬法規地區限定 App**，ISO 3166-1 alpha-2 `data-region="AT"`（奧地利 BMF 聯邦財政部 `§ 16 Abs. 1 Z 6` Pendlerpauschale 與 `§ 33 Abs. 5 Z 4` Pendlereuro）。
+- **Beta 雙語豁免（R127）**：`v001 · Beta` 期介面提供 `[de, en]`（首選不支援回退 `en`），`#language` 收折於「？」彈窗頂端，不進 `<header>`；轉正移除 `Beta` 前須補齊全 18 語系 UI 與 `PERSONA-QA`。
+- **法規常數與跨年度警示（R130）**：`calc.js` 導出 `LAW_META`（`region: 'AT'`, `taxYear: '2025-2026'`, `reviewDue: '2027-01-01'`），以 `Date.UTC()` 比對 `reviewDue`，逾期顯示黃條並保持開放試算。
+- **GH 單線發布（R181）**：本機驗收提交後交常駐「GH 發布員」統一建倉、推送、啟用 Pages 與投遞公開目錄。
