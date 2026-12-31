@@ -21,6 +21,9 @@
 
   let toastTimer = 0;
   let undoAction = null;
+  let storageProtected = false;
+  let distanceErrorKey = null;
+  let ticketErrorKey = null;
   let state = loadState();
   let lastResult = null;
   let activeTab = 'input';
@@ -42,7 +45,7 @@
       mode: raw.mode === 'gross' ? 'gross' : 'klein',
       daysPerMonth: [0, 4, 8, 11].includes(Number(raw.daysPerMonth)) ? Number(raw.daysPerMonth) : 11,
       activeMonths: Math.max(1, Math.min(12, Math.round(Number(raw.activeMonths) || 12))),
-      employerTicketCents: Math.max(0, Math.round(Number(raw.employerTicketCents) || 0)),
+      employerTicketCents: Math.max(0, Math.min(99999999, Math.round(Number(raw.employerTicketCents) || 0))),
       werkverkehr: Boolean(raw.werkverkehr),
       marginalTaxPct: calc.MARGINAL_TAX_RATES.includes(Number(raw.marginalTaxPct)) ? Number(raw.marginalTaxPct) : 30
     };
@@ -51,13 +54,22 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? sanitizeState(JSON.parse(raw)) : defaultState();
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.schemaVersion === 'number' && parsed.schemaVersion > SCHEMA_VERSION) {
+        storageProtected = true;
+        return defaultState();
+      }
+      return sanitizeState(parsed);
     } catch {
+      storageProtected = true;
       return defaultState();
     }
   }
 
-  function saveState() {
+  function saveState(force = false) {
+    if (storageProtected && !force) return;
+    storageProtected = false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
@@ -209,14 +221,37 @@
     el('marginalRate').value = String(state.marginalTaxPct);
     el('werkverkehr').checked = state.werkverkehr;
 
-    if (document.activeElement !== el('distanceKm')) {
-      el('distanceKm').value = state.distanceKm > 0 ? String(state.distanceKm).replace('.', ',') : '';
+    const sep = currentLang() === 'de' ? ',' : '.';
+    if (document.activeElement !== el('distanceKm') && !distanceErrorKey) {
+      el('distanceKm').value = state.distanceKm > 0 ? String(state.distanceKm).replace('.', sep) : '';
     }
-    el('distanceSlider').value = String(Math.min(100, Math.round(state.distanceKm)));
+    el('distanceSlider').value = String(state.distanceKm);
 
-    if (document.activeElement !== el('employerTicket')) {
-      el('employerTicket').value = state.employerTicketCents > 0 ? (state.employerTicketCents / 100).toFixed(0) : '';
+    if (document.activeElement !== el('employerTicket') && !ticketErrorKey) {
+      el('employerTicket').value = state.employerTicketCents > 0 ? (state.employerTicketCents / 100).toFixed(state.employerTicketCents % 100 === 0 ? 0 : 2).replace('.', sep) : '';
     }
+  }
+
+  function renderValidationState(t) {
+    const distErr = el('distanceError');
+    const ticketErr = el('ticketError');
+    const distInput = el('distanceKm');
+    const ticketInput = el('employerTicket');
+    distErr.textContent = distanceErrorKey ? t[distanceErrorKey] : '';
+    distErr.hidden = !distanceErrorKey;
+    distInput.setAttribute('aria-invalid', String(Boolean(distanceErrorKey)));
+    distInput.closest('.unit-input')?.classList.toggle('is-invalid', Boolean(distanceErrorKey));
+
+    ticketErr.textContent = ticketErrorKey ? t[ticketErrorKey] : '';
+    ticketErr.hidden = !ticketErrorKey;
+    ticketInput.setAttribute('aria-invalid', String(Boolean(ticketErrorKey)));
+    ticketInput.closest('.unit-input')?.classList.toggle('is-invalid', Boolean(ticketErrorKey));
+
+    const blocked = Boolean(distanceErrorKey || ticketErrorKey);
+    for (const id of ['copySummaryBtn', 'printBtn', 'exportCsvBtn']) {
+      if (el(id)) el(id).disabled = blocked;
+    }
+    return blocked;
   }
 
   function statusMessage(res, t) {
@@ -336,6 +371,27 @@
     const reviewDueExceeded = calc.isLawReviewDue(calc.LAW_META, new Date());
     el('lawReviewBanner').hidden = !reviewDueExceeded;
 
+    const hasError = renderValidationState(t);
+    const badge = el('entitlementBadge');
+    if (hasError) {
+      lastResult = null;
+      el('roundedKmNote').hidden = true;
+      badge.textContent = t.statusInvalidInput;
+      badge.className = 'status-badge is-none';
+      el('resultVerdict').textContent = t.statusInvalidInput;
+      el('outPpAnnual').textContent = t.noValue;
+      el('outPpMonthly').textContent = '';
+      el('outPeAnnual').textContent = t.noValue;
+      el('outPeFormula').textContent = '';
+      el('outTaxRelief').textContent = t.noValue;
+      el('outTaxBreakdown').textContent = '';
+      el('offsetRow').hidden = true;
+      el('mobileLiveText').textContent = t.noValue;
+      renderBracketHighlight({ entitled: false, bracketId: null }, lang);
+      el('printRows').innerHTML = '';
+      return;
+    }
+
     const res = calc.calculatePendler(state);
     lastResult = res;
     const fmt = c => calc.formatEuroCents(c, lang);
@@ -349,11 +405,11 @@
     }
 
     const badgeInfo = statusMessage(res, t);
-    const badge = el('entitlementBadge');
     badge.textContent = badgeInfo.text;
     badge.className = 'status-badge ' + badgeInfo.cls;
 
-    el('resultVerdict').textContent = `${res.taxYear} · ${res.effectiveKm} km · ${res.fraction.label} · ${res.activeMonths}/12`;
+    const decSep = lang === 'de' ? ',' : '.';
+    el('resultVerdict').textContent = `${res.taxYear} · ${state.distanceKm !== res.effectiveKm ? String(state.distanceKm).replace('.', decSep) + ' → ' : ''}${res.effectiveKm} km · ${res.fraction.label} · ${res.activeMonths}/12`;
     el('outPpAnnual').textContent = fmt(res.netAnnualPpCents);
     el('outPpMonthly').textContent = fmtTemplate(t.ppMonthlyNote, { val: fmt(res.netMonthlyPpCents) });
     el('outPeAnnual').textContent = fmt(res.pendlereuroAnnualCents);
@@ -382,66 +438,96 @@
     renderPrintSheet(res, t, lang);
   }
 
-  function updateState(patch) {
+  function updateState(patch, forceSave = false) {
     state = sanitizeState({ ...state, ...patch });
-    saveState();
+    saveState(forceSave);
     render();
+  }
+
+  function clearDraftErrors() {
+    distanceErrorKey = null;
+    ticketErrorKey = null;
   }
 
   function applyResetWithUndo() {
     const prev = { ...state };
     const t = messages[currentLang()];
+    clearDraftErrors();
     state = defaultState();
-    saveState();
+    saveState(true);
     render();
     showToast(t.resetDone, () => {
+      clearDraftErrors();
       state = sanitizeState(prev);
-      saveState();
+      saveState(true);
       render();
       showToast(messages[currentLang()].restored);
     });
   }
 
-  el('presetKlein').onclick = () => updateState(PRESETS.klein);
-  el('presetGross').onclick = () => updateState(PRESETS.gross);
-  el('presetPart').onclick = () => updateState(PRESETS.part);
+  el('presetKlein').onclick = () => { clearDraftErrors(); updateState(PRESETS.klein, true); };
+  el('presetGross').onclick = () => { clearDraftErrors(); updateState(PRESETS.gross, true); };
+  el('presetPart').onclick = () => { clearDraftErrors(); updateState(PRESETS.part, true); };
   el('resetBtn').onclick = applyResetWithUndo;
   el('resetLocalBtn').onclick = () => {
     dialog.close();
     applyResetWithUndo();
   };
 
-  el('year2026').onclick = () => updateState({ taxYear: 2026 });
-  el('year2025').onclick = () => updateState({ taxYear: 2025 });
-  el('modeKlein').onclick = () => updateState({ mode: 'klein' });
-  el('modeGross').onclick = () => updateState({ mode: 'gross' });
+  el('year2026').onclick = () => updateState({ taxYear: 2026 }, true);
+  el('year2025').onclick = () => updateState({ taxYear: 2025 }, true);
+  el('modeKlein').onclick = () => updateState({ mode: 'klein' }, true);
+  el('modeGross').onclick = () => updateState({ mode: 'gross' }, true);
 
-  el('daysFull').onclick = () => updateState({ daysPerMonth: 11 });
-  el('daysTwoThirds').onclick = () => updateState({ daysPerMonth: 8 });
-  el('daysOneThird').onclick = () => updateState({ daysPerMonth: 4 });
-  el('daysNone').onclick = () => updateState({ daysPerMonth: 0 });
+  el('daysFull').onclick = () => updateState({ daysPerMonth: 11 }, true);
+  el('daysTwoThirds').onclick = () => updateState({ daysPerMonth: 8 }, true);
+  el('daysOneThird').onclick = () => updateState({ daysPerMonth: 4 }, true);
+  el('daysNone').onclick = () => updateState({ daysPerMonth: 0 }, true);
 
   el('distanceKm').oninput = () => {
     const raw = el('distanceKm').value;
-    const km = Math.min(500, calc.parseDecimalNumber(raw));
-    updateState({ distanceKm: km });
+    const strict = calc.parseDecimalStrict(raw, { digits: 2, minScaled: 0n, maxScaled: 50000n, allowGrouping: false });
+    if (strict.status === 'missing') {
+      distanceErrorKey = null;
+      updateState({ distanceKm: 0 }, true);
+      return;
+    }
+    if (strict.status !== 'ok') {
+      distanceErrorKey = strict.status === 'outOfRange' ? 'outOfRangeDistance' : 'invalidDistance';
+      render();
+      return;
+    }
+    distanceErrorKey = null;
+    updateState({ distanceKm: strict.value }, true);
   };
   el('distanceSlider').oninput = () => {
+    distanceErrorKey = null;
     const km = Number(el('distanceSlider').value) || 0;
-    updateState({ distanceKm: km });
+    updateState({ distanceKm: Math.round(km * 100) / 100 }, true);
   };
   el('activeMonths').onchange = () => {
-    updateState({ activeMonths: Number(el('activeMonths').value) || 12 });
+    updateState({ activeMonths: Number(el('activeMonths').value) || 12 }, true);
   };
   el('marginalRate').onchange = () => {
-    updateState({ marginalTaxPct: Number(el('marginalRate').value) });
+    updateState({ marginalTaxPct: Number(el('marginalRate').value) }, true);
   };
   el('employerTicket').oninput = () => {
-    const cents = calc.parseEuroCents(el('employerTicket').value);
-    updateState({ employerTicketCents: cents });
+    const strict = calc.parseEuroCentsStrict(el('employerTicket').value);
+    if (strict.status === 'missing') {
+      ticketErrorKey = null;
+      updateState({ employerTicketCents: 0 }, true);
+      return;
+    }
+    if (strict.status !== 'ok') {
+      ticketErrorKey = 'invalidTicket';
+      render();
+      return;
+    }
+    ticketErrorKey = null;
+    updateState({ employerTicketCents: strict.cents }, true);
   };
   el('werkverkehr').onchange = () => {
-    updateState({ werkverkehr: el('werkverkehr').checked });
+    updateState({ werkverkehr: el('werkverkehr').checked }, true);
   };
 
   async function copyText(text, successMsg, failMsg) {
@@ -471,9 +557,10 @@
   }
 
   el('copySummaryBtn').onclick = () => {
+    if (distanceErrorKey || ticketErrorKey || !lastResult) return;
     const lang = currentLang();
     const t = messages[lang];
-    const res = lastResult || calc.calculatePendler(state);
+    const res = lastResult;
     const fmt = c => calc.formatEuroCents(c, lang);
     const modeName = res.mode === 'gross' ? t.modeGrossTitle : t.modeKleinTitle;
     const summary = [
@@ -487,13 +574,15 @@
   };
 
   el('printBtn').onclick = () => {
+    if (distanceErrorKey || ticketErrorKey || !lastResult) return;
     if (typeof window.print === 'function') window.print();
   };
 
   el('exportCsvBtn').onclick = () => {
+    if (distanceErrorKey || ticketErrorKey || !lastResult) return;
     const lang = currentLang();
     const t = messages[lang];
-    const res = lastResult || calc.calculatePendler(state);
+    const res = lastResult;
     const csv = calc.buildSummaryCsv(res, {
       field: t.printParamCol,
       value: t.printValueCol,

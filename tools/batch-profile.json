@@ -1,0 +1,59 @@
+{
+  "version": "2.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AT-PP-AMOUNT-001: Distance km (2 decimals, Austrian comma) up to 500.00 km with strict rejection of malformed values",
+      "regional": true
+    },
+    "distanceField": {
+      "kind": "field",
+      "basis": "AT-PP-FIELD-DISTANCE-001: Invalid or out-of-range km retracts netAnnualPpCents and recovers cleanly",
+      "regional": true
+    },
+    "daysField": {
+      "kind": "field",
+      "basis": "AT-PP-FIELD-DAYS-001: Commute days outside 0..31 retract entitlement cleanly",
+      "regional": true
+    },
+    "kleines20kmBoundary": {
+      "kind": "boundary",
+      "basis": "AT-PP-BOUNDARY-KLEINES-20: Kleines 19 vs 19.4 (->20) vs 20 km threshold",
+      "regional": true
+    },
+    "kleines40kmBoundary": {
+      "kind": "boundary",
+      "basis": "AT-PP-BOUNDARY-KLEINES-40: Kleines 40 vs 40.01 (->41) vs 60.01 (->61)",
+      "regional": true
+    },
+    "grosses60kmBoundary": {
+      "kind": "boundary",
+      "basis": "AT-PP-BOUNDARY-GROSSES-60: Großes 20 vs 60 vs 60.01 (->61)",
+      "regional": true
+    },
+    "taxYearPendlereuroBoundary": {
+      "kind": "boundary",
+      "basis": "AT-PP-BOUNDARY-PE-2025-2026: 2025-12-31 (2 EUR/km) vs 2026-01-01 (6 EUR/km) vs 2026-12-31 (6 EUR/km)",
+      "regional": true
+    }
+  }
+}

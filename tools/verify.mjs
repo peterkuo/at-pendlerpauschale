@@ -439,3 +439,55 @@ test('LAW_META, AT Pendlerpauschale brackets, aliquot tiers, Pendlereuro & zero-
   );
   assert.doesNotMatch(enCsv, /Pendlerpauschale brutto|Anrechnung Arbeitgeber|Pendlerpauschale netto/);
 });
+
+test('calculator-kit delegation, strict input retraction, P2-001 precision, and R202 print guard', () => {
+  assert.ok(calc.ENGINE_VERSION, 'calc.js must expose calculator-kit ENGINE_VERSION');
+
+  // Strict decimal parser accepts AT comma and EN dot, rejects garbage/overflow/excess digits
+  assert.equal(calc.parseDecimalStrict('19,4').value, 19.4);
+  assert.equal(calc.parseDecimalStrict('19.4').value, 19.4);
+  assert.equal(calc.parseDecimalStrict('').status, 'missing');
+  assert.equal(calc.parseDecimalStrict('12x3').status, 'invalid');
+  assert.equal(calc.parseDecimalStrict('-5').status, 'invalid');
+  assert.equal(calc.parseDecimalStrict('500,01').status, 'outOfRange');
+  assert.equal(calc.parseDecimalStrict('19,456').status, 'invalid');
+
+  // Exact § 2 PendlerVO rounding & BMF bracket boundaries (<= 40, > 40..60, > 60)
+  const r194 = calc.calculatePendler({ taxYear: 2026, distanceKm: '19,4', mode: 'klein', daysPerMonth: 11, strictRaw: true });
+  assert.equal(r194.actionsAllowed, true);
+  assert.equal(r194.rawKm, 19.4);
+  assert.equal(r194.effectiveKm, 20);
+  assert.equal(r194.wasRoundedUp, true);
+  assert.equal(r194.netAnnualPpCents, 69600);
+  assert.equal(r194.pendlereuroAnnualCents, 12000);
+  assert.equal(r194.snapshot.ruleSetId, 'at-pendler-2026');
+
+  const r40 = calc.calculatePendler({ taxYear: 2026, distanceKm: '40', mode: 'klein', daysPerMonth: 11, strictRaw: true });
+  assert.equal(r40.netAnnualPpCents, 69600);
+  const r4001 = calc.calculatePendler({ taxYear: 2026, distanceKm: '40,01', mode: 'klein', daysPerMonth: 11, strictRaw: true });
+  assert.equal(r4001.netAnnualPpCents, 135600);
+
+  const r60 = calc.calculatePendler({ taxYear: 2026, distanceKm: '60', mode: 'gross', daysPerMonth: 11, strictRaw: true });
+  assert.equal(r60.netAnnualPpCents, 256800);
+  const r6001 = calc.calculatePendler({ taxYear: 2026, distanceKm: '60,01', mode: 'gross', daysPerMonth: 11, strictRaw: true });
+  assert.equal(r6001.netAnnualPpCents, 367200);
+
+  // Full Jobticket offset keeps Pendlereuro untouched per BMF
+  const fullOffset = calc.calculatePendler({ taxYear: 2026, distanceKm: 34, mode: 'klein', daysPerMonth: 11, employerTicketCents: 100000 });
+  assert.equal(fullOffset.netAnnualPpCents, 0);
+  assert.equal(fullOffset.offsetAppliedCents, 69600);
+  assert.equal(fullOffset.pendlereuroAnnualCents, 20400);
+
+  // Strict invalid input retracts outputs cleanly
+  const bad = calc.calculatePendler({ taxYear: 2026, distanceKm: '12x3', mode: 'klein', daysPerMonth: 11, strictRaw: true });
+  assert.equal(bad.actionsAllowed, false);
+  assert.equal(bad.statusCode, 'invalidInput');
+  assert.equal(bad.snapshot, null);
+
+  // R202: global [hidden] guard outside @media screen
+  const css = read('style.css');
+  assert.match(css, /^\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/m);
+
+  // Slider precision fix (AT-PENDLERPAUSCHALE-P2-001)
+  assert.match(read('index.html'), /id="distanceSlider"[^>]*max="500"[^>]*step="0\.01"/);
+});

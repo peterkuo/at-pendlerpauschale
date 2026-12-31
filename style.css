@@ -33,8 +33,9 @@
 * { box-sizing: border-box; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+[hidden] { display: none !important; }
+
 @media screen {
-  [hidden] { display: none !important; }
   .print-only { display: none !important; }
 }
 
@@ -313,6 +314,18 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   background: var(--accent-soft);
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+.field-error {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--danger);
+  line-height: 1.35;
+}
+
+.unit-input.is-invalid {
+  border-color: var(--danger);
+  background: var(--danger-bg);
 }
 
 .seg-group {

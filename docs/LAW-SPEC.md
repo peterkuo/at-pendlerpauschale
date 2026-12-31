@@ -33,7 +33,7 @@
 ### 3.3 Exact Calculation Algorithm
 ```text
 if publicTransitReasonable:
-  ppAnnual = (oneWayKm >= 60) ? 2016 : (oneWayKm >= 40) ? 1356 : (oneWayKm >= 20) ? 696 : 0
+  ppAnnual = (oneWayKm > 60) ? 2016 : (oneWayKm > 40) ? 1356 : (oneWayKm >= 20) ? 696 : 0
 else:
   ppAnnual = (oneWayKm > 60) ? 3672 : (oneWayKm > 40) ? 2568 : (oneWayKm > 20) ? 1476 : (oneWayKm >= 2) ? 372 : 0
 pendlereuroAnnual = (ppAnnual > 0) ? round2(oneWayKm * 6) : 0
@@ -54,3 +54,4 @@ pendlereuroAnnual = (ppAnnual > 0) ? round2(oneWayKm * 6) : 0
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified Austria 2026 Pendlerpauschale (Kleines €696-€2,016 / Großes €372-€3,672) and tripled €6/km Pendlereuro across 5 independent spot checks before runtime audit. | S1, S2 |
 | 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | R0 read-only runtime audit confirmed MATCH across all 5 spot checks (calc.js and app.js default to 2026 brackets and €6/km Pendlereuro); upgraded to R0-VERIFIED. | S1, S2 |
+| 2027-01-01 | batch-a1-at-pendlerpauschale | `verified-enacted-in-force` | Editorial fix in § 3.3 pseudocode (`> 60` / `> 40` matching § 3.2 & BMF S1) during A-track calculator-kit migration; runtime preserves stricter `reviewDue: 2027-01-01` per migration SOP (never delayed). | S1, S2 |

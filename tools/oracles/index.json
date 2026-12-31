@@ -1,0 +1,781 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "at-pendlerpauschale",
+  "cases": [
+    {
+      "id": "AT-PP-SPEC-01-KLEINES-15KM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "docs/LAW-SPEC.md#case-1"
+      ],
+      "input": {
+        "distanceKm": "15",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": false,
+        "effectiveKm": "15",
+        "ppAnnual": "0",
+        "pendlereuroAnnual": "0",
+        "netAnnualPpCents": "0",
+        "pendlereuroAnnualCents": "0"
+      },
+      "derivation": [
+        "Kleines Pendlerpauschale requires >= 20 km one-way distance.",
+        "15 km < 20 km -> Pendlerpauschale = 0 EUR, Pendlereuro = 0 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-SPEC-02-KLEINES-30KM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "BMF-EStG-33-5-4",
+        "docs/LAW-SPEC.md#case-2"
+      ],
+      "input": {
+        "distanceKm": "30",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "30",
+        "ppAnnual": "696",
+        "pendlereuroAnnual": "180",
+        "netAnnualPpCents": "69600",
+        "pendlereuroAnnualCents": "18000"
+      },
+      "derivation": [
+        "Kleines 20-40 km = 58 EUR/mo * 12 = 696 EUR/yr (69,600 cents).",
+        "2026 Pendlereuro = 30 km * 6 EUR/km = 180 EUR/yr (18,000 cents)."
+      ]
+    },
+    {
+      "id": "AT-PP-SPEC-03-KLEINES-65KM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "BMF-EStG-33-5-4",
+        "docs/LAW-SPEC.md#case-3"
+      ],
+      "input": {
+        "distanceKm": "65",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "65",
+        "ppAnnual": "2016",
+        "pendlereuroAnnual": "390",
+        "netAnnualPpCents": "201600",
+        "pendlereuroAnnualCents": "39000"
+      },
+      "derivation": [
+        "Kleines > 60 km = 168 EUR/mo * 12 = 2,016 EUR/yr (201,600 cents).",
+        "2026 Pendlereuro = 65 km * 6 EUR/km = 390 EUR/yr (39,000 cents)."
+      ]
+    },
+    {
+      "id": "AT-PP-SPEC-04-GROSSES-10KM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "BMF-EStG-33-5-4",
+        "docs/LAW-SPEC.md#case-4"
+      ],
+      "input": {
+        "distanceKm": "10",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "10",
+        "ppAnnual": "372",
+        "pendlereuroAnnual": "60",
+        "netAnnualPpCents": "37200",
+        "pendlereuroAnnualCents": "6000"
+      },
+      "derivation": [
+        "Großes 2-20 km = 31 EUR/mo * 12 = 372 EUR/yr (37,200 cents).",
+        "2026 Pendlereuro = 10 km * 6 EUR/km = 60 EUR/yr (6,000 cents)."
+      ]
+    },
+    {
+      "id": "AT-PP-SPEC-05-GROSSES-70KM",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "BMF-EStG-33-5-4",
+        "AK-2026",
+        "docs/LAW-SPEC.md#case-5"
+      ],
+      "input": {
+        "distanceKm": "70",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "70",
+        "ppAnnual": "3672",
+        "pendlereuroAnnual": "420",
+        "netAnnualPpCents": "367200",
+        "pendlereuroAnnualCents": "42000"
+      },
+      "derivation": [
+        "Großes > 60 km = 306 EUR/mo * 12 = 3,672 EUR/yr (367,200 cents).",
+        "2026 Pendlereuro = 70 km * 6 EUR/km = 420 EUR/yr (42,000 cents)."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-20KM-KLEIN-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6"
+      ],
+      "input": {
+        "distanceKm": "20",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "20",
+        "bracketId": "k20_40",
+        "netAnnualPpCents": "69600",
+        "pendlereuroAnnualCents": "12000"
+      },
+      "derivation": [
+        "Kleines begins inclusively at 20 km: 58 * 12 = 696 EUR.",
+        "2026 Pendlereuro = 20 * 6 = 120 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-20KM-GROSS-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6"
+      ],
+      "input": {
+        "distanceKm": "20",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "20",
+        "bracketId": "g2_20",
+        "netAnnualPpCents": "37200",
+        "pendlereuroAnnualCents": "12000"
+      },
+      "derivation": [
+        "Großes 2-20 km bracket includes 20 km inclusively (next bracket is > 20 km).",
+        "31 * 12 = 372 EUR; Pendlereuro = 20 * 6 = 120 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-20P1-GROSS-2025",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "at-pendler-2025",
+      "evaluationDate": "2025-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "PendlerVO-2",
+        "BMF-EStG-33-5-4"
+      ],
+      "input": {
+        "distanceKm": "20,1",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "effectiveKm": "21",
+        "wasRoundedUp": true,
+        "bracketId": "g21_40",
+        "netAnnualPpCents": "147600",
+        "pendlereuroAnnualCents": "4200"
+      },
+      "derivation": [
+        "20.1 km rounded up per § 2 PendlerVO -> 21 km (> 20 km Großes bracket).",
+        "123 * 12 = 1,476 EUR; 2025 Pendlereuro = 21 * 2 = 42 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-19P4-KLEIN-2026",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "PendlerVO-2",
+        "AT-PENDLERPAUSCHALE-P2-001"
+      ],
+      "input": {
+        "distanceKm": "19,4",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "rawKmScaled": "1940",
+        "effectiveKm": "20",
+        "wasRoundedUp": true,
+        "bracketId": "k20_40",
+        "netAnnualPpCents": "69600",
+        "pendlereuroAnnualCents": "12000"
+      },
+      "derivation": [
+        "19.4 km -> ceil(1940/100) = 20 km (exact integer hundredths, no float drift).",
+        "Enters Kleines 20-40 km: 696 EUR; 2026 PE = 20 * 6 = 120 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-40KM-KLEIN-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6"
+      ],
+      "input": {
+        "distanceKm": "40",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "effectiveKm": "40",
+        "bracketId": "k20_40",
+        "netAnnualPpCents": "69600",
+        "pendlereuroAnnualCents": "24000"
+      },
+      "derivation": [
+        "BMF: Kleines '20 km bis 40 km' includes 40 km inclusively -> 58 * 12 = 696 EUR.",
+        "2026 Pendlereuro = 40 * 6 = 240 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-40P01-KLEIN-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "PendlerVO-2"
+      ],
+      "input": {
+        "distanceKm": "40,01",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "effectiveKm": "41",
+        "wasRoundedUp": true,
+        "bracketId": "k41_60",
+        "netAnnualPpCents": "135600",
+        "pendlereuroAnnualCents": "24600"
+      },
+      "derivation": [
+        "40.01 km rounds up to 41 km (> 40 km bis 60 km) -> 113 * 12 = 1,356 EUR.",
+        "2026 Pendlereuro = 41 * 6 = 246 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-60KM-GROSS-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6"
+      ],
+      "input": {
+        "distanceKm": "60",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "effectiveKm": "60",
+        "bracketId": "g41_60",
+        "netAnnualPpCents": "256800",
+        "pendlereuroAnnualCents": "36000"
+      },
+      "derivation": [
+        "BMF: Großes 'mehr als 40 km bis 60 km' includes 60 km -> 214 * 12 = 2,568 EUR.",
+        "2026 Pendlereuro = 60 * 6 = 360 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-BOUNDARY-60P01-GROSS-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6",
+        "PendlerVO-2"
+      ],
+      "input": {
+        "distanceKm": "60,01",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "effectiveKm": "61",
+        "wasRoundedUp": true,
+        "bracketId": "g60plus",
+        "netAnnualPpCents": "367200",
+        "pendlereuroAnnualCents": "36600"
+      },
+      "derivation": [
+        "60.01 km rounds up to 61 km (> 60 km) -> 306 * 12 = 3,672 EUR.",
+        "2026 Pendlereuro = 61 * 6 = 366 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-ALIQUOT-2THIRDS-65KM",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6-e",
+        "BMF-EStG-33-5-4"
+      ],
+      "input": {
+        "distanceKm": "65",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "8",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "40"
+      },
+      "expected": {
+        "aliquotNum": "2",
+        "netAnnualPpCents": "134400",
+        "pendlereuroAnnualCents": "26000",
+        "estimatedPpTaxSavingCents": "53760",
+        "estimatedTotalTaxReliefCents": "79760"
+      },
+      "derivation": [
+        "8 commute days/month -> 2/3 aliquot tier.",
+        "PP = 2,016 * 2/3 = 1,344 EUR; PE = 65 * 6 * 2/3 = 260 EUR.",
+        "Tax relief at 40% = 1,344 * 0.40 + 260 = 537.60 + 260 = 797.60 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-ALIQUOT-1THIRD-45KM-OFFSET",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6-e",
+        "USP-Jobticket"
+      ],
+      "input": {
+        "distanceKm": "45",
+        "publicTransitReasonable": false,
+        "daysPerMonth": "4",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "500,00",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "aliquotNum": "1",
+        "grossAnnualPpCents": "85600",
+        "offsetAppliedCents": "50000",
+        "netAnnualPpCents": "35600",
+        "pendlereuroAnnualCents": "9000"
+      },
+      "derivation": [
+        "4 days/month -> 1/3 aliquot tier. Großes > 40-60 km = 2,568 * 1/3 = 856 EUR gross.",
+        "Employer transit pass 500 EUR offsets PP -> 356 EUR net.",
+        "Pendlereuro stays unaffected by Jobticket: 45 * 6 * 1/3 = 90 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-OFFSET-FULL-34KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "USP-Jobticket",
+        "BMF-EStG-33-5-4"
+      ],
+      "input": {
+        "distanceKm": "34",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": false,
+        "employerTicketCents": "1000",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": true,
+        "grossAnnualPpCents": "69600",
+        "offsetAppliedCents": "69600",
+        "netAnnualPpCents": "0",
+        "pendlereuroAnnualCents": "20400"
+      },
+      "derivation": [
+        "Employer transit pass 1,000 EUR exceeds gross PP 696 EUR -> offset capped at 696 EUR, net PP = 0 EUR.",
+        "Per BMF guidance, Pendlereuro remains intact: 34 * 6 = 204 EUR."
+      ]
+    },
+    {
+      "id": "AT-PP-WERKVERKEHR-34KM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "at-pendler-2026",
+      "evaluationDate": "2026-06-15",
+      "sourceRefs": [
+        "BMF-EStG-16-1-6-i"
+      ],
+      "input": {
+        "distanceKm": "34",
+        "publicTransitReasonable": true,
+        "daysPerMonth": "11",
+        "activeMonths": "12",
+        "werkverkehr": true,
+        "employerTicketCents": "0",
+        "marginalTaxPct": "30"
+      },
+      "expected": {
+        "entitled": false,
+        "grossAnnualPpCents": "0",
+        "netAnnualPpCents": "0",
+        "pendlereuroAnnualCents": "0",
+        "estimatedTotalTaxReliefCents": "0"
+      },
+      "derivation": [
+        "Employer-provided free Werkverkehr excludes Pendlerpauschale and Pendlereuro entitlement."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "AT-PP-AMOUNT-001: Distance km (2 decimals, Austrian comma) up to 500.00 km with strict rejection of malformed values",
+      "digits": 2,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "50000",
+      "grouped": [
+        "34,50",
+        3450
+      ],
+      "extra": [
+        [
+          "19,4",
+          1940
+        ],
+        [
+          "40,01",
+          4001
+        ],
+        [
+          "500,00",
+          50000
+        ],
+        [
+          "500,01",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1.234,50",
+          null
+        ],
+        [
+          "19,456",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "distanceField": {
+        "basis": "AT-PP-FIELD-DISTANCE-001: Invalid or out-of-range km retracts netAnnualPpCents and recovers cleanly",
+        "field": "distanceKm",
+        "outputId": "netAnnualPpCents",
+        "evaluationDate": "2026-06-15",
+        "valid": [
+          "34,00",
+          69600
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-5",
+            null
+          ],
+          [
+            "500,01",
+            null
+          ],
+          [
+            "12x3",
+            null
+          ],
+          [
+            "19,456",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "34",
+            69600
+          ]
+        ]
+      },
+      "daysField": {
+        "basis": "AT-PP-FIELD-DAYS-001: Commute days outside 0..31 retract entitlement cleanly",
+        "field": "daysPerMonth",
+        "outputId": "aliquotNum",
+        "evaluationDate": "2026-06-15",
+        "valid": [
+          "11",
+          3
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "32",
+            null
+          ],
+          [
+            "8,5",
+            null
+          ],
+          [
+            "3",
+            0
+          ],
+          [
+            "4",
+            1
+          ],
+          [
+            "8",
+            2
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "kleines20kmBoundary": {
+        "basis": "AT-PP-BOUNDARY-KLEINES-20: Kleines 19 vs 19.4 (->20) vs 20 km threshold",
+        "field": "distanceKm",
+        "outputId": "netAnnualPpCents",
+        "evaluationDate": "2026-06-15",
+        "before": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "19"
+          },
+          0
+        ],
+        "at": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "19,4"
+          },
+          69600
+        ],
+        "after": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "20"
+          },
+          69600
+        ]
+      },
+      "kleines40kmBoundary": {
+        "basis": "AT-PP-BOUNDARY-KLEINES-40: Kleines 40 vs 40.01 (->41) vs 60.01 (->61)",
+        "field": "distanceKm",
+        "outputId": "netAnnualPpCents",
+        "evaluationDate": "2026-06-15",
+        "before": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "40"
+          },
+          69600
+        ],
+        "at": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "40,01"
+          },
+          135600
+        ],
+        "after": [
+          {
+            "publicTransitReasonable": true,
+            "distanceKm": "60,01"
+          },
+          201600
+        ]
+      },
+      "grosses60kmBoundary": {
+        "basis": "AT-PP-BOUNDARY-GROSSES-60: Großes 20 vs 60 vs 60.01 (->61)",
+        "field": "distanceKm",
+        "outputId": "netAnnualPpCents",
+        "evaluationDate": "2026-06-15",
+        "before": [
+          {
+            "publicTransitReasonable": false,
+            "distanceKm": "20"
+          },
+          37200
+        ],
+        "at": [
+          {
+            "publicTransitReasonable": false,
+            "distanceKm": "60"
+          },
+          256800
+        ],
+        "after": [
+          {
+            "publicTransitReasonable": false,
+            "distanceKm": "60,01"
+          },
+          367200
+        ]
+      },
+      "taxYearPendlereuroBoundary": {
+        "basis": "AT-PP-BOUNDARY-PE-2025-2026: 2025-12-31 (2 EUR/km) vs 2026-01-01 (6 EUR/km) vs 2026-12-31 (6 EUR/km)",
+        "field": "distanceKm",
+        "outputId": "pendlereuroAnnualCents",
+        "before": [
+          {
+            "evaluationDate": "2025-12-31",
+            "distanceKm": "30",
+            "publicTransitReasonable": true
+          },
+          6000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-01-01",
+            "distanceKm": "30",
+            "publicTransitReasonable": true
+          },
+          18000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-12-31",
+            "distanceKm": "30",
+            "publicTransitReasonable": true
+          },
+          18000
+        ]
+      }
+    }
+  }
+}

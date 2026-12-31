@@ -1,6 +1,6 @@
 # at-pendlerpauschale 專案知識庫
 
-> 最後壓縮日期：2026-12-28
+> 最後壓縮日期：2027-01-01
 > 本檔為 `at-pendlerpauschale` 專案專屬知識（壓縮後 ≤ 150 行）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -29,12 +29,17 @@
 ## ⭐ 第三層：核心決策與踩坑解法
 
 ### 關鍵決策
-- **2026-12-28｜純邏輯抽離為 `calc.js`**：採 UMD 導出 `window.PendlerCalc` 與 CommonJS `module.exports`，同時納入 `sw.js` 快取清單與 `offline.mjs` 內聯打包，方便 `verify.mjs` 直接做整數歐分零尾差與 `Date.UTC()` 單元測試。
+- **2027-01-01｜A 軌同位取代保留既有精品 UI**：依 `fr-quotient-familial` 模式保留既有 94 分介面與 `at-pendlerpauschale.state.v1` 鍵名，新增 `calc-kit.js` / `calc-descriptor.js` / `tools/calculator-kit/` / `tools/oracles/index.json` / `tools/batch-profile.json` / `tools/batch-probes.mjs`，`calc.js` 改為委託 `CalculatorKit.createCalculatorEngine` 的薄轉接層，零浮點運算。
+- **2027-01-01｜雇主 Öffi-Ticket 不影響 Pendlereuro**：經查證 BMF / USP 官方規範，雇主提供或補助之 Öffi-Ticket 僅折抵 Pendlerpauschale（最低至 0），Pendlereuro 只要原符合資格即維持完整計算（`offsetFull` 狀態下仍保留 Pendlereuro）。
+- **2027-01-01｜`reviewDue` 維持較嚴格的 `2027-01-01`**：`docs/LAW-SPEC.md` 原載 `2027-01-15`，換代嚴守「不自動順延覆核日」原則，以 `2027-01-01` 寫入 `descriptor.json`；同時修正 `LAW-SPEC.md` § 3.3 虛擬碼 `>= 60` / `>= 40` 筆誤為 `> 60` / `> 40` 與 BMF 原文一致。
+- **2026-12-28｜純邏輯抽離為 `calc.js`**：採 UMD 導出 `window.PendlerCalc` 與 CommonJS `module.exports`，同時納入 `sw.js` 快取清單與 `offline.mjs` 內聯打包。
 - **2026-12-28｜手機雙分頁 + `#mobileLiveBar`**：手機 `390×844` 拆為「Eingabe / Ergebnis & Tabelle」兩頁籤，並在輸入頁頂端放置可點擊的 `#mobileLiveBar` 即時顯示年減免額，避免編輯時盲試。
 
 ### 踩坑與解法
+- **2027-01-01｜`style.css` `[hidden]` 限縮在 `@media screen` 會觸發 R202 warn**：須將 `[hidden] { display: none !important; }` 移至頂層，確保列印時隱藏警示／錯誤列不外洩。
+- **2027-01-01｜EN 語系下 `distanceKm` 與 `resultVerdict` 小數點誤用逗號**：輸入顯示與結果進位文字須隨 `currentLang()` 切換 `.` / `,`（底層 `parseDecimalStrict` 則同時寬容解析兩種格式並嚴格拒絕非法字元與超位數）。
 - **2026-12-28｜`<details>` 摘要列設 `display: flex` 會吃掉展開三角**：`.inline-details summary` 應使用 `display: list-item`（與 `#versions summary` 一致）才能保留原生 `▸/▾` 展開提示並維持 44px 觸控高度。
-- **2026-12-28｜`research` 唯讀子代理僅能讀取 `c:\projects` 範圍檔案**：請獨立評審團 2.1 看圖時，暫存截圖若放在Appdata scratch 會讀不到，應暫置專案內 `.tmp-review-shots/` 供實圖檢核，並於 `git commit` 前刪除。
+- **2026-12-28｜`research` 唯讀子代理僅能讀取 `c:\projects` 範圍檔案**：請獨立評審團 2.1 看圖時，暫存截圖若放在 Appdata scratch 會讀不到，應暫置專案內 `.tmp-review-shots/` 供實圖檢核，並於 `git commit` 前刪除。
 
 ### 🚫 故意不做／已否決方案
 - **不做個人身分資料儲存與線上路線規劃 API**：嚴守零上傳隱私底線，距離與 Zumutbarkeit 判定交由使用者輸入或參照官方 Pendlerrechner，不串接外部地圖 API。

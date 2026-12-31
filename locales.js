@@ -101,6 +101,11 @@ const messages = {
     statusTooFewDays: 'Kein Anspruch (< 4 Pendlertage im Monat)',
     statusWerkverkehr: 'Kein Pauschale bei gestelltem Werkverkehr',
     statusOffsetFull: 'Durch Arbeitgeber-Öffi-Ticket vollständig angerechnet',
+    statusInvalidInput: 'Bitte gültige Werte eingeben — Berechnung pausiert',
+    invalidDistance: 'Ungültige Wegstrecke (0–500 km, max. 2 Dezimalstellen).',
+    outOfRangeDistance: 'Wegstrecke muss zwischen 0 und 500 km liegen.',
+    invalidTicket: 'Ungültiger Ticketbetrag (≥ 0 €, max. 2 Dezimalstellen).',
+    noValue: '—',
 
     copySummary: 'Zusammenfassung kopieren',
     summaryCopied: 'Ergebnis in die Zwischenablage kopiert.',
@@ -229,6 +234,11 @@ const messages = {
     statusTooFewDays: 'No claim (< 4 commute days per month)',
     statusWerkverkehr: 'No claim when employer Werkverkehr is provided',
     statusOffsetFull: 'Fully offset by employer transit pass subsidy',
+    statusInvalidInput: 'Enter valid values — calculation paused',
+    invalidDistance: 'Invalid distance (0–500 km, up to 2 decimal places).',
+    outOfRangeDistance: 'Distance must be between 0 and 500 km.',
+    invalidTicket: 'Invalid transit pass amount (≥ €0, up to 2 decimal places).',
+    noValue: '—',
 
     copySummary: 'Copy summary',
     summaryCopied: 'Summary copied to clipboard.',

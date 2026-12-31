@@ -55,3 +55,20 @@
 - **正式網址**：https://peterkuo.github.io/at-pendlerpauschale/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs at-pendlerpauschale --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 A 軌 `calculator-kit` 同位取代紀錄（2027-01-01）
+
+- **架構升級**：`calc.js` 已改為薄轉接層，100% 委託 `calculator-kit` v1.1.0（`calc-kit.js` + `calc-descriptor.js`）BigInt 零浮點 DAG 引擎計算；保留既有 `at-pendlerpauschale` 94 分精品 UI 與 `at-pendlerpauschale.state.v1` 儲存鍵（`schemaVersion: 1`，100% 相容無損且支援 `schemaVersion > 1`／損壞 JSON 唯讀保護）。
+- **Parity Matrix 摘要**：AT-01～AT-14 全數 `preserved` / `improved`（零功能閹割）；無損納入既有本機候選 `AT-PENDLERPAUSCHALE-P2-001`（`distanceSlider` `max="500" step="0.01"` 與 `resultVerdict` 進位標示 `19,4 → 20 km` / `19.4 → 20 km`），並修正 EN/DE 介面小數點一致性與 `style.css` 全域 `[hidden]` 列印防護（R202）。
+- **法規與 R0 覆核**：`docs/LAW-SPEC.md` 維持 `R0-VERIFIED`；§ 3.3 虛擬碼筆誤 `>= 60` / `>= 40` 已依 § 3.2 與 BMF 原文修正為 `> 60` / `> 40`；依換代規範不順延 `reviewDue`，維持較嚴格的 `2027-01-01`。確認雇主 Öffi-Ticket 僅折抵 Pendlerpauschale、不影響 Pendlereuro。
+- **驗收證據（全綠）**：
+  - `node tools/check-law-spec.mjs at-pendlerpauschale --require-r0-verified`：`ok: true`（`R0-VERIFIED`）
+  - 三方對拍（舊引擎 × 新引擎 × 17 組獨立 Oracle）：**1,500 / 1,500 Matched**（0 regression / 0 unresolved / 0 bothWrong）、4,500 / 4,500 守恆不變量通過、9 / 9 雙向突變全攔截、雙向升級／回退演練 `ok`
+  - `node --test tools/verify.mjs`：**20 / 20 Pass**
+  - `node tools/verify-calc-app.mjs at-pendlerpauschale --require-law-spec --smoke`：`ok: true`（17 Oracles / 7 R230 probes / `stability-lint --strict` 0 error / 0 warn / `stability-smoke` 8/8 gates）
+  - 雙端 CDP 實測：`1280×800` header `44px`、`scrollW 1265/1280`、`shRatio 1.04`；`390×844` header `54px`、`scrollW 390/390`；無效輸入 `12x3` 立即撤回 KPI 與停用動作鍵並於修正 `30` 後恢復；`@media print` 實測所有 `[hidden]` 項目為 `display: none`、`#printSheet` 為 `block`；`file://offline.html` `v002` 零錯誤；自評 **97 / 100**（0 P0 / 0 P1）。
+- **發布狀態**：即將提交推送至 `origin/main`（`https://github.com/peterkuo/at-pendlerpauschale`），並透過 `publish-app.mjs at-pendlerpauschale --sync --queue` 投遞 `directory-queue`。
+
+## v002 本機候選（已納入本次同位取代提交）
+
+phase6 wave3 AT-PENDLERPAUSCHALE-P2-001 19.4 公里同時顯示 19 與 20 已整合於 `v002` A 軌換代版，並補齊語系小數點一致性與嚴格輸入撤回。
